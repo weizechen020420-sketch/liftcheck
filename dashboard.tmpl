@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>LiftCheck · 客服助手发布评审</title>
+<style>
+:root{--ink:#142540;--sub:#556980;--line:#dce4eb;--blue:#364ed2;--mint:#077859;--red:#b63130;--amber:#985100;--pale:#f0f4ff}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:var(--ink);font:14px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1170px,92vw);margin:auto}
+nav,.row,.brand,.tabs,.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+nav,.row{justify-content:space-between}
+nav{padding:16px 0}
+.brand{gap:10px}
+.brand strong{font:750 23px/1 system-ui;letter-spacing:-1px}
+.brand small{font-size:14px;border-left:1px solid var(--line);padding-left:15px;margin-left:5px}
+small,.muted,footer{font-size:13px;color:var(--sub)}
+.tabs{gap:4px}
+button{font:inherit;font-weight:600;cursor:pointer;color:var(--sub);border:none;border-radius:7px;padding:7px 12px;background:transparent;overflow-wrap:anywhere}
+button:hover{background:#e8edfa}
+button[aria-pressed=true]{background:var(--blue);color:white}
+button:focus-visible{outline:3px solid #4782ef;outline-offset:3px}
+main{padding-top:29px}
+section,.overview{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.overview{display:grid;grid-template-columns:1.8fr 1fr;gap:34px;padding:26px 30px;align-items:center}
+h1,h2,p,ul{margin:0}
+h1{font-size:clamp(25px,2.6vw,34px);letter-spacing:-1px;line-height:1.35;margin:8px 0}
+h2{font-size:18px;letter-spacing:-.35px}
+.kicker{color:var(--sub);font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.eyebrow{color:var(--blue);font:bold 12px ui-monospace,monospace;letter-spacing:1.2px;margin-right:12px}
+#verdict{margin-right:12px}
+#summary{color:var(--sub);font-size:16px;font-weight:500;letter-spacing:0;display:inline-block}
+ul{padding-left:19px}
+li::marker{color:var(--sub)}
+.sample{padding-left:30px;border-left:1px solid var(--line)}
+#size{font-size:21px}
+.split{display:flex;gap:2px;margin:12px 0 7px;overflow:hidden;border-radius:4px;height:10px}
+.split span:first-child{background:#9aadc9}
+.split span:last-child{background:var(--blue);flex:1}
+#a,#b{font-weight:600}
+#b{color:var(--blue)}
+#ratio{margin-top:9px}
+.pass,.SHIP{color:var(--mint)}
+.fail,.BLOCK,.INVALID{color:var(--red)}
+.uncertain,.HOLD{color:var(--amber)}
+.info{color:var(--sub)}
+.heading{padding:21px 26px 17px}
+.legend{gap:18px;font-size:12px;color:var(--sub)}
+.mark{display:inline-block;margin-right:7px;height:13px;vertical-align:-2px}
+.zero{border-left:1px solid #8494a9}
+.limit{border-left:2px dashed #925114}
+.range{height:3px;width:23px;background:var(--blue);vertical-align:4px;position:relative;border-radius:4px}
+.range:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;background:inherit;border-radius:50%;transform:translate(-50%,-50%)}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+th,td{padding:15px 14px;border-bottom:1px solid #e5ebf0}
+thead th{background:#f6f8fb;color:var(--sub);font-size:12px;white-space:nowrap;font-weight:600;padding-block:10px}
+th:first-child,td:first-child{text-align:left;padding-left:26px}
+th:last-child,td:last-child{padding-right:26px}
+tbody th{font-weight:600;overflow-wrap:anywhere;width:18%;max-width:230px}
+tbody tr:hover{background:#fafbff}
+td{white-space:nowrap}
+td b{font-size:15px}
+td small,th small{display:block;line-height:1.6;font-size:12px;font-weight:400}
+td:last-child{font-weight:650}
+td.plot,th.plot{text-align:center;width:25%}
+.track{height:30px;position:relative;background:linear-gradient(to bottom,transparent 48%,#dde5ee 48% 52%,transparent 52%)}
+.track i{position:absolute}
+.track .zero,.track .limit{inset-block:1px}
+.track .range{top:calc(50% - 2px);height:4px}
+.track .point{top:50%;width:10px;height:10px;background:var(--blue);border-radius:50%;box-shadow:0 0 0 2px white;transform:translate(-50%,-50%)}
+.track .range:after{display:none}
+.note{padding:14px 26px;color:var(--sub);font-size:13px;line-height:1.7}
+footer{padding:2px 2px 32px}
+#warning{color:var(--red);font-weight:600;margin-top:6px}
+#choices:empty{display:none}
+@media(max-width:965px){
+  .overview{grid-template-columns:1.4fr 1fr;padding:22px;gap:18px}
+  .sample{padding-left:18px}
+  td,th{padding-inline:7px}
+  td.plot,th.plot{width:18%}
+  td:first-child,th:first-child{padding-left:16px}
+  td:last-child,th:last-child{padding-right:16px}
+  .heading{padding:17px 16px}
+  .note{padding:13px 16px}
+}
+@media(max-width:760px){
+  main{padding-top:16px}
+  .brand small{font-size:13px}
+  .overview{grid-template-columns:1fr;padding:18px}
+  .sample{border:none;border-top:1px solid var(--line);padding:12px 0 0}
+  .row,nav{gap:9px}
+  .heading{padding-bottom:14px}
+  .tabs{gap:2px}
+  button{padding:6px 8px;font-size:13px}
+  table,tbody{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center;padding:15px 16px;border-top:1px solid var(--line)}
+  tbody th,tbody td,tbody td:first-child,tbody th:first-child,tbody td:last-child{border:0;padding:0;width:100%;max-width:none;white-space:normal;overflow-wrap:anywhere}
+  tbody th{font-size:15px}
+  td:nth-child(2),td:nth-child(3){text-align:left;background:#f5f7fa;border-radius:6px;padding:6px 9px}
+  td:nth-child(2):before,td:nth-child(3):before{color:var(--sub);font-size:12px;display:block}
+  td:nth-child(2):before{content:"A 对照"}
+  td:nth-child(3):before{content:"B 实验"}
+  td:nth-child(4){text-align:left;grid-column:1/-1}
+  td:nth-child(4) small{display:inline;margin-left:10px}
+  td.plot{grid-column:1/-1;width:100%}
+  td:last-child{grid-column:2;grid-row:1}
+  .note{border-top:1px solid var(--line)}
+}
+@media print{
+  body{background:white}
+  .wrap{width:100%}
+  tr,.overview,.heading{break-inside:avoid}
+  .tabs button[aria-pressed=false]{display:none}
+  .tabs button[aria-pressed=true]{color:var(--ink)}
+  .track,.split{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="实验场景">
+  <div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#364ed2"/><path d="M7 24v-8m6 8V8" stroke="#bac6ff" stroke-width="3.5"/><path d="m10 18 5 5 10-13" stroke="white" stroke-width="3.5" fill="none" stroke-linejoin="round"/></svg>
+    <strong>LiftCheck</strong><small>客服助手发布评审</small>
+  </div>
+  <div id="choices" class="tabs" role="group" aria-label="切换场景"></div>
+</nav></header>
+<main class="wrap">
+  <div class="overview">
+    <div aria-live="polite">
+      <p class="kicker"><span class="eyebrow">A/B TEST</span><span id="name"></span></p>
+      <h1><span id="verdict"></span><span id="summary"></span></h1>
+      <ul id="reasons"></ul>
+    </div>
+    <div class="sample">
+      <div class="row"><strong id="size"></strong><small>目标分流 50 ∶ 50</small></div>
+      <div class="split" aria-hidden="true"><span id="share"></span><span></span></div>
+      <div class="row"><span id="a"></span><span id="b"></span></div>
+      <div id="ratio" class="muted"></div>
+    </div>
+  </div>
+  <section aria-labelledby="main-title">
+    <div class="heading row">
+      <h2 id="main-title">全量指标</h2>
+      <div class="legend"><span><i class="mark zero"></i>零差异</span><span><i class="mark limit"></i>决策门槛</span><span><i class="mark range"></i>差值与 95% 置信区间</span></div>
+    </div>
+    <table aria-label="总体效果和决策门槛">
+      <thead><tr><th>指标</th><th>A 对照</th><th>B 实验</th><th>差值 B − A</th><th class="plot">差值与区间</th><th>判定</th></tr></thead>
+      <tbody id="overall"></tbody>
+    </table>
+    <div class="note">
+      解决率的区间下限须高于门槛，重开率和成本的区间上限须低于门槛。首次关单率仅供观察。比例差用百分点表示，成本差以元计，两种单位分别使用独立刻度。
+      <p id="warning" hidden></p>
+    </div>
+  </section>
+  <section aria-labelledby="group-title">
+    <div class="heading row">
+      <h2 id="group-title">分群诊断</h2>
+      <div id="metrics" class="tabs" role="group" aria-label="选择分群指标"></div>
+    </div>
+    <table aria-label="按业务分组的指标差异">
+      <thead><tr><th>分群</th><th>A 对照</th><th>B 实验</th><th>差值 B − A</th><th class="plot">组间统一刻度</th><th>人数 A / B</th></tr></thead>
+      <tbody id="groups"></tbody>
+    </table>
+    <div id="definition" class="note" aria-live="polite"></div>
+  </section>
+  <footer>分流检查采用 0.001 的显著性水平。分群结果用于定位问题，未校正多重比较，不参与发布判定。</footer>
+</main>
+<script>
+'use strict';
+const reports = __REPORTS__;
+const byId = id => document.getElementById(id);
+const number = n => n.toLocaleString('zh-CN');
+const money = key => key === 'cost';
+const level = (key, n) => money(key) ? '¥' + n.toFixed(3) : (100 * n).toFixed(2) + '%';
+function diff(key, n, unit = true) {
+  if (!Number.isFinite(n)) return '—';
+  const value = money(key) ? n.toFixed(3) : (n * 100).toFixed(2);
+  const suffix = money(key) ? ' 元' : ' 个百分点';
+  return (Number(value) > 0 ? '+' : '') + value + (unit ? suffix : '');
+}
+const decisions = {SHIP:'建议发布', HOLD:'继续观察', BLOCK:'拦截发布', INVALID:'实验无效'};
+const statuses = {pass:'通过', uncertain:'证据不足', fail:'未通过', info:'观察'};
+const descriptions = {
+  durable:'48 小时解决率 = 首次关单且 48 小时内未重开的用户数 ÷ 全组用户数。',
+  closed:'首次关单率 = 首次关单用户数 ÷ 全组用户数。关单后仍可能重开。',
+  reopen:'重开用户率 = 48 小时内重开用户数 ÷ 全组用户数。分母包含首次未关单的用户。',
+  cost:'人均服务成本 = 服务成本合计 ÷ 全组用户数。'
+};
+let current = reports[0];
+let selected = 'durable';
+
+function add(parent, tag, text, cls) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (cls) element.className = cls;
+  parent.append(element);
+  return element;
+}
+
+function activate(group, index) {
+  Array.from(byId(group).children).forEach((btn, i) => {
+    btn.setAttribute('aria-pressed', String(i === index));
+  });
+}
+
+function extent(rows) {
+  return 1.12 * Math.max(0.0001, ...rows.flatMap(m =>
+    [m.delta, m.lo, m.hi, m.limit].filter(Number.isFinite).map(Math.abs)));
+}
+
+function plot(row, m, bound) {
+  const cell = add(row, 'td', undefined, 'plot');
+  const track = add(cell, 'div', undefined, 'track');
+  const left = value => 50 + 50 * value / bound;
+  function mark(cls, position) {
+    const part = add(track, 'i', undefined, cls);
+    part.style.left = left(position) + '%';
+    return part;
+  }
+  track.setAttribute('aria-hidden', 'true');
+  track.title = '横轴范围 ±' + diff(m.key, bound).replace('+', '');
+  mark('zero', 0);
+  if (m.status !== 'info' && Number.isFinite(m.limit)) mark('limit', m.limit);
+  if (Number.isFinite(m.lo) && Number.isFinite(m.hi)) {
+    mark('range', m.lo).style.width = (left(m.hi) - left(m.lo)) + '%';
+  }
+  if (Number.isFinite(m.delta)) mark('point', m.delta);
+}
+
+function appendRow(parent, m, bound, segment) {
+  const row = add(parent, 'tr');
+  const title = add(row, 'th', segment ? segment.name : m.label);
+  title.scope = 'row';
+  if (!segment) add(title, 'small', m.key === 'durable' ? '主指标' : m.key === 'closed' ? '过程指标' : '护栏指标');
+  for (const n of [m.a, m.b]) {
+    add(row, 'td', Number.isFinite(n) ? level(m.key, n) : '—');
+  }
+  const effect = add(row, 'td');
+  add(effect, 'b', diff(m.key, m.delta));
+  add(effect, 'small', '[' + diff(m.key, m.lo, false) + ', ' + diff(m.key, m.hi, false) + ']');
+  plot(row, m, bound);
+  if (segment) {
+    add(row, 'td', number(segment.n_a) + ' / ' + number(segment.n_b));
+  } else {
+    const status = add(row, 'td', statuses[m.status], m.status);
+    if (Number.isFinite(m.limit)) {
+      const rule = m.direction === 'higher' ? '下限 > ' : '上限 < ';
+      add(status, 'small', rule + diff(m.key, m.limit));
+    }
+  }
+}
+
+function renderGroups() {
+  const rows = current.segments.map(segment => ({
+    segment, metric:segment.metrics.find(m => m.key === selected)
+  })).filter(row => row.metric);
+  const bound = rows.reduce((largest, row) => Math.max(largest, extent([row.metric])), 0);
+  const body = byId('groups');
+  body.replaceChildren();
+  for (const {segment, metric} of rows) appendRow(body, metric, bound, segment);
+  byId('definition').textContent = descriptions[selected] + (rows.length ? '' : ' 无可分析的分群。');
+  activate('metrics', current.metrics.findIndex(m => m.key === selected));
+}
+
+function render(index) {
+  current = reports[index];
+  activate('choices', index);
+  const {name, synthetic, n_a, n_b, srm_p, decision, reasons, metrics} = current;
+  byId('name').textContent = name + (synthetic ? '  ·  模拟数据' : '');
+  byId('verdict').textContent = decisions[decision];
+  byId('verdict').className = decision;
+  const primary = metrics.find(m => m.key === 'durable');
+  byId('summary').textContent = decision === 'INVALID' ? '检查分流及数据质量' :
+    primary.label + ' ' + diff(primary.key, primary.delta);
+  byId('reasons').replaceChildren();
+  reasons.forEach(reason => add(byId('reasons'), 'li', reason));
+  byId('size').textContent = number(n_a + n_b) + ' 位用户';
+  byId('share').style.width = (100 * n_a / (n_a + n_b)) + '%';
+  byId('a').textContent = 'A · ' + number(n_a);
+  byId('b').textContent = 'B · ' + number(n_b);
+  const badSplit = srm_p < 0.001;
+  const p = srm_p < 0.0001 ? ' < 0.0001' : ' = ' + srm_p.toPrecision(4);
+  byId('ratio').textContent = (badSplit ? '分流异常' : '未检出分流异常') + '   ·   SRM p' + p;
+  byId('ratio').className = badSplit ? 'fail' : 'muted';
+  byId('warning').hidden = decision !== 'INVALID';
+  byId('warning').textContent = '本次实验无效，表内差值仅供排查，不宜用于评估版本效果。';
+  const overall = byId('overall');
+  overall.replaceChildren();
+  byId('metrics').replaceChildren();
+  for (const m of metrics) {
+    const bound = extent(metrics.filter(row => money(row.key) === money(m.key)));
+    appendRow(overall, m, bound);
+    const button = add(byId('metrics'), 'button', m.label);
+    button.addEventListener('click', () => { selected = m.key; renderGroups(); });
+  }
+  renderGroups();
+}
+
+if (reports.length > 1) {
+  reports.forEach((report, index) => {
+    const button = add(byId('choices'), 'button', report.name);
+    button.addEventListener('click', () => render(index));
+  });
+}
+render(0);
+</script>
+</body>
+</html>

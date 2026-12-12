@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>LiftCheck · 客服助手发布评审</title>
+<style>
+:root{--ink:#142540;--sub:#556980;--line:#dce4eb;--blue:#364ed2;--mint:#077859;--red:#b63130;--amber:#985100;--pale:#f0f4ff}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:var(--ink);font:14px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1170px,92vw);margin:auto}
+nav,.row,.brand,.tabs,.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+nav,.row{justify-content:space-between}
+nav{padding:16px 0}
+.brand{gap:10px}
+.brand strong{font:750 23px/1 system-ui;letter-spacing:-1px}
+.brand small{font-size:14px;border-left:1px solid var(--line);padding-left:15px;margin-left:5px}
+small,.muted,footer{font-size:13px;color:var(--sub)}
+.tabs{gap:4px}
+button{font:inherit;font-weight:600;cursor:pointer;color:var(--sub);border:none;border-radius:7px;padding:7px 12px;background:transparent;overflow-wrap:anywhere}
+button:hover{background:#e8edfa}
+button[aria-pressed=true]{background:var(--blue);color:white}
+button:focus-visible{outline:3px solid #4782ef;outline-offset:3px}
+main{padding-top:29px}
+section,.overview{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.overview{display:grid;grid-template-columns:1.8fr 1fr;gap:34px;padding:26px 30px;align-items:center}
+h1,h2,p,ul{margin:0}
+h1{font-size:clamp(25px,2.6vw,34px);letter-spacing:-1px;line-height:1.35;margin:8px 0}
+h2{font-size:18px;letter-spacing:-.35px}
+.kicker{color:var(--sub);font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.eyebrow{color:var(--blue);font:bold 12px ui-monospace,monospace;letter-spacing:1.2px;margin-right:12px}
+#verdict{margin-right:12px}
+#summary{color:var(--sub);font-size:16px;font-weight:500;letter-spacing:0;display:inline-block}
+ul{padding-left:19px}
+li::marker{color:var(--sub)}
+.sample{padding-left:30px;border-left:1px solid var(--line)}
+#size{font-size:21px}
+.split{display:flex;gap:2px;margin:12px 0 7px;overflow:hidden;border-radius:4px;height:10px}
+.split span:first-child{background:#9aadc9}
+.split span:last-child{background:var(--blue);flex:1}
+#a,#b{font-weight:600}
+#b{color:var(--blue)}
+#ratio{margin-top:9px}
+.pass,.SHIP{color:var(--mint)}
+.fail,.BLOCK,.INVALID{color:var(--red)}
+.uncertain,.HOLD{color:var(--amber)}
+.info{color:var(--sub)}
+.heading{padding:21px 26px 17px}
+.legend{gap:18px;font-size:12px;color:var(--sub)}
+.mark{display:inline-block;margin-right:7px;height:13px;vertical-align:-2px}
+.zero{border-left:1px solid #8494a9}
+.limit{border-left:2px dashed #925114}
+.range{height:3px;width:23px;background:var(--blue);vertical-align:4px;position:relative;border-radius:4px}
+.range:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;background:inherit;border-radius:50%;transform:translate(-50%,-50%)}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+th,td{padding:15px 14px;border-bottom:1px solid #e5ebf0}
+thead th{background:#f6f8fb;color:var(--sub);font-size:12px;white-space:nowrap;font-weight:600;padding-block:10px}
+th:first-child,td:first-child{text-align:left;padding-left:26px}
+th:last-child,td:last-child{padding-right:26px}
+tbody th{font-weight:600;overflow-wrap:anywhere;width:18%;max-width:230px}
+tbody tr:hover{background:#fafbff}
+td{white-space:nowrap}
+td b{font-size:15px}
+td small,th small{display:block;line-height:1.6;font-size:12px;font-weight:400}
+td:last-child{font-weight:650}
+td.plot,th.plot{text-align:center;width:25%}
+.track{height:30px;position:relative;background:linear-gradient(to bottom,transparent 48%,#dde5ee 48% 52%,transparent 52%)}
+.track i{position:absolute}
+.track .zero,.track .limit{inset-block:1px}
+.track .range{top:calc(50% - 2px);height:4px}
+.track .point{top:50%;width:10px;height:10px;background:var(--blue);border-radius:50%;box-shadow:0 0 0 2px white;transform:translate(-50%,-50%)}
+.track .range:after{display:none}
+.note{padding:14px 26px;color:var(--sub);font-size:13px;line-height:1.7}
+footer{padding:2px 2px 32px}
+#warning{color:var(--red);font-weight:600;margin-top:6px}
+#choices:empty{display:none}
+@media(max-width:965px){
+  .overview{grid-template-columns:1.4fr 1fr;padding:22px;gap:18px}
+  .sample{padding-left:18px}
+  td,th{padding-inline:7px}
+  td.plot,th.plot{width:18%}
+  td:first-child,th:first-child{padding-left:16px}
+  td:last-child,th:last-child{padding-right:16px}
+  .heading{padding:17px 16px}
+  .note{padding:13px 16px}
+}
+@media(max-width:760px){
+  main{padding-top:16px}
+  .brand small{font-size:13px}
+  .overview{grid-template-columns:1fr;padding:18px}
+  .sample{border:none;border-top:1px solid var(--line);padding:12px 0 0}
+  .row,nav{gap:9px}
+  .heading{padding-bottom:14px}
+  .tabs{gap:2px}
+  button{padding:6px 8px;font-size:13px}
+  table,tbody{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center;padding:15px 16px;border-top:1px solid var(--line)}
+  tbody th,tbody td,tbody td:first-child,tbody th:first-child,tbody td:last-child{border:0;padding:0;width:100%;max-width:none;white-space:normal;overflow-wrap:anywhere}
+  tbody th{font-size:15px}
+  td:nth-child(2),td:nth-child(3){text-align:left;background:#f5f7fa;border-radius:6px;padding:6px 9px}
+  td:nth-child(2):before,td:nth-child(3):before{color:var(--sub);font-size:12px;display:block}
+  td:nth-child(2):before{content:"A 对照"}
+  td:nth-child(3):before{content:"B 实验"}
+  td:nth-child(4){text-align:left;grid-column:1/-1}
+  td:nth-child(4) small{display:inline;margin-left:10px}
+  td.plot{grid-column:1/-1;width:100%}
+  td:last-child{grid-column:2;grid-row:1}
+  .note{border-top:1px solid var(--line)}
+}
+@media print{
+  body{background:white}
+  .wrap{width:100%}
+  tr,.overview,.heading{break-inside:avoid}
+  .tabs button[aria-pressed=false]{display:none}
+  .tabs button[aria-pressed=true]{color:var(--ink)}
+  .track,.split{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="实验场景">
+  <div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#364ed2"/><path d="M7 24v-8m6 8V8" stroke="#bac6ff" stroke-width="3.5"/><path d="m10 18 5 5 10-13" stroke="white" stroke-width="3.5" fill="none" stroke-linejoin="round"/></svg>
+    <strong>LiftCheck</strong><small>客服助手发布评审</small>
+  </div>
+  <div id="choices" class="tabs" role="group" aria-label="切换场景"></div>
+</nav></header>
+<main class="wrap">
+  <div class="overview">
+    <div aria-live="polite">
+      <p class="kicker"><span class="eyebrow">A/B TEST</span><span id="name"></span></p>
+      <h1><span id="verdict"></span><span id="summary"></span></h1>
+      <ul id="reasons"></ul>
+    </div>
+    <div class="sample">
+      <div class="row"><strong id="size"></strong><small>目标分流 50 ∶ 50</small></div>
+      <div class="split" aria-hidden="true"><span id="share"></span><span></span></div>
+      <div class="row"><span id="a"></span><span id="b"></span></div>
+      <div id="ratio" class="muted"></div>
+    </div>
+  </div>
+  <section aria-labelledby="main-title">
+    <div class="heading row">
+      <h2 id="main-title">全量指标</h2>
+      <div class="legend"><span><i class="mark zero"></i>零差异</span><span><i class="mark limit"></i>决策门槛</span><span><i class="mark range"></i>差值与 95% 置信区间</span></div>
+    </div>
+    <table aria-label="总体效果和决策门槛">
+      <thead><tr><th>指标</th><th>A 对照</th><th>B 实验</th><th>差值 B − A</th><th class="plot">差值与区间</th><th>判定</th></tr></thead>
+      <tbody id="overall"></tbody>
+    </table>
+    <div class="note">
+      解决率的区间下限须高于门槛，重开率和成本的区间上限须低于门槛。首次关单率仅供观察。比例差用百分点表示，成本差以元计，两种单位分别使用独立刻度。
+      <p id="warning" hidden></p>
+    </div>
+  </section>
+  <section aria-labelledby="group-title">
+    <div class="heading row">
+      <h2 id="group-title">分群诊断</h2>
+      <div id="metrics" class="tabs" role="group" aria-label="选择分群指标"></div>
+    </div>
+    <table aria-label="按业务分组的指标差异">
+      <thead><tr><th>分群</th><th>A 对照</th><th>B 实验</th><th>差值 B − A</th><th class="plot">组间统一刻度</th><th>人数 A / B</th></tr></thead>
+      <tbody id="groups"></tbody>
+    </table>
+    <div id="definition" class="note" aria-live="polite"></div>
+  </section>
+  <footer>分流检查采用 0.001 的显著性水平。分群结果用于定位问题，未校正多重比较，不参与发布判定。</footer>
+</main>
+<script>
+'use strict';
+const reports = [{"name": "\u8fc7\u65e9\u5173\u5355", "synthetic": true, "decision": "BLOCK", "reasons": ["\u91cd\u5f00\u7528\u6237\u7387\u7684\u533a\u95f4\u5b8c\u5168\u843d\u5728\u4e0d\u53ef\u63a5\u53d7\u7684\u4e00\u4fa7"], "srm_p": 0.5485062355001472, "n_a": 5030, "n_b": 4970, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.5345924453280319, "b": 0.6106639839034205, "delta": 0.07607153857538862, "lo": 0.056704088841177856, "hi": 0.09535677395763105, "limit": 0.01, "direction": "higher", "status": "pass"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.5872763419483101, "b": 0.7633802816901408, "delta": 0.1761039397418307, "lo": 0.15800527192595612, "hi": 0.19403640162128694, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.05268389662027833, "b": 0.15271629778672033, "delta": 0.10003240116644199, "lo": 0.08831686845347299, "hi": 0.11184524495911742, "limit": 0.01, "direction": "lower", "status": "fail"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 1.2183677932405568, "b": 1.0660140845070423, "delta": -0.1523537087335145, "lo": -0.18677454337181182, "hi": -0.11793287409521719, "limit": 0.05, "direction": "lower", "status": "pass"}], "segments": [{"name": "\u4f7f\u7528\u54a8\u8be2", "n_a": 2309, "n_b": 2195, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.6998700736249459, "b": 0.7558086560364464, "delta": 0.055938582411500515, "lo": 0.029946491039933992, "hi": 0.08178980580844755, "limit": 0.01, "direction": "higher", "status": "info"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.7336509311390212, "b": 0.8492027334851936, "delta": 0.11555180234617235, "lo": 0.09202303389992675, "hi": 0.1388979922130964, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.033780857514075356, "b": 0.09339407744874716, "delta": 0.0596132199346718, "lo": 0.045524136770158985, "hi": 0.0741110815566236, "limit": 0.01, "direction": "lower", "status": "info"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 0.8127154612386315, "b": 0.7190205011389521, "delta": -0.09369496009967937, "lo": -0.1374250065818461, "hi": -0.049964913617512645, "limit": 0.05, "direction": "lower", "status": "info"}]}, {"name": "\u652f\u4ed8\u5f02\u5e38", "n_a": 1475, "n_b": 1482, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.4786440677966102, "b": 0.582995951417004, "delta": 0.10435188362039383, "lo": 0.06842924042840756, "hi": 0.13989436201495456, "limit": 0.01, "direction": "higher", "status": "info"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.5193220338983051, "b": 0.7341430499325237, "delta": 0.21482101603421855, "lo": 0.18049278203146413, "hi": 0.24842350831527094, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.04067796610169491, "b": 0.15114709851551958, "delta": 0.11046913241382467, "lo": 0.0897604429534235, "hi": 0.13159374164765125, "limit": 0.01, "direction": "lower", "status": "info"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 1.3585966101694915, "b": 1.1433265856950068, "delta": -0.21527002447448473, "lo": -0.27635936315414034, "hi": -0.15418068579482916, "limit": 0.05, "direction": "lower", "status": "info"}]}, {"name": "\u9000\u6362\u8d27", "n_a": 1246, "n_b": 1293, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.2945425361155698, "b": 0.39597834493426143, "delta": 0.10143580881869163, "lo": 0.06450824151685478, "hi": 0.13794060042214434, "limit": 0.01, "direction": "higher", "status": "info"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.39646869983948635, "b": 0.6511987625676721, "delta": 0.2547300627281857, "lo": 0.21665947221373447, "hi": 0.29172158719944663, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.10192616372391654, "b": 0.2552204176334107, "delta": 0.15329425390949414, "lo": 0.12405088981390812, "hi": 0.18230667262704492, "limit": 0.01, "direction": "lower", "status": "info"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 1.8040930979133227, "b": 1.5664578499613302, "delta": -0.23763524795199253, "lo": -0.29988795029772486, "hi": -0.17538254560626018, "limit": 0.05, "direction": "lower", "status": "info"}]}], "omitted_segments": []}, {"name": "\u77e5\u8bc6\u5e93\u6539\u7248", "synthetic": true, "decision": "SHIP", "reasons": ["\u89e3\u51b3\u7387\u63d0\u5347\u8d85\u8fc7 1 \u4e2a\u767e\u5206\u70b9\uff0c\u91cd\u5f00\u548c\u6210\u672c\u5747\u5728\u5bb9\u5fcd\u8303\u56f4\u5185"], "srm_p": 0.5485062355001472, "n_a": 5030, "n_b": 4970, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.5345924453280319, "b": 0.6233400402414487, "delta": 0.08874759491341688, "lo": 0.0694328360556532, "hi": 0.10796695290461458, "limit": 0.01, "direction": "higher", "status": "pass"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.5872763419483101, "b": 0.6615694164989939, "delta": 0.07429307455068379, "lo": 0.05533520629834497, "hi": 0.09317322581152712, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.05268389662027833, "b": 0.03822937625754527, "delta": -0.014454520362733057, "lo": -0.022663119971795168, "hi": -0.006296055473839686, "limit": 0.01, "direction": "lower", "status": "pass"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 1.2183677932405568, "b": 1.1118893360160966, "delta": -0.10647845722446014, "lo": -0.14214565111102798, "hi": -0.07081126333789231, "limit": 0.05, "direction": "lower", "status": "pass"}], "segments": [{"name": "\u4f7f\u7528\u54a8\u8be2", "n_a": 2309, "n_b": 2195, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.6998700736249459, "b": 0.7635535307517084, "delta": 0.06368345712676249, "lo": 0.03782052308602106, "hi": 0.08939294495080771, "limit": 0.01, "direction": "higher", "status": "info"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.7336509311390212, "b": 0.7817767653758542, "delta": 0.04812583423683292, "lo": 0.02309767117605505, "hi": 0.07303311276312047, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.033780857514075356, "b": 0.018223234624145785, "delta": -0.015557622889929571, "lo": -0.02504621185059286, "hi": -0.006276662854626731, "limit": 0.01, "direction": "lower", "status": "info"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 0.8127154612386315, "b": 0.7501822323462415, "delta": -0.06253322889238999, "lo": -0.10792066501263023, "hi": -0.017145792772149747, "limit": 0.05, "direction": "lower", "status": "info"}]}, {"name": "\u652f\u4ed8\u5f02\u5e38", "n_a": 1475, "n_b": 1482, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.4786440677966102, "b": 0.6079622132253711, "delta": 0.12931814542876097, "lo": 0.09352326780402434, "hi": 0.16464386761451544, "limit": 0.01, "direction": "higher", "status": "info"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.5193220338983051, "b": 0.6437246963562753, "delta": 0.12440266245797016, "lo": 0.08894570999857053, "hi": 0.1594185304204554, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.04067796610169491, "b": 0.03576248313090418, "delta": -0.004915482970790731, "lo": -0.018972309634586335, "hi": 0.009045272319975558, "limit": 0.01, "direction": "lower", "status": "info"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 1.3585966101694915, "b": 1.1676180836707153, "delta": -0.19097852649877622, "lo": -0.25404024803306774, "hi": -0.1279168049644847, "limit": 0.05, "direction": "lower", "status": "info"}]}, {"name": "\u9000\u6362\u8d27", "n_a": 1246, "n_b": 1293, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.2945425361155698, "b": 0.402938901778809, "delta": 0.10839636566323918, "lo": 0.07139880143656746, "hi": 0.14494315937927096, "limit": 0.01, "direction": "higher", "status": "info"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.39646869983948635, "b": 0.4779582366589327, "delta": 0.08148953681944637, "lo": 0.04290886777958109, "hi": 0.11971318974614739, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.10192616372391654, "b": 0.07501933488012374, "delta": -0.026906828843792793, "lo": -0.04922218629272414, "hi": -0.004812958331705863, "limit": 0.01, "direction": "lower", "status": "info"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 1.8040930979133227, "b": 1.6620494972931166, "delta": -0.14204360062020616, "lo": -0.20701365747117365, "hi": -0.07707354376923867, "limit": 0.05, "direction": "lower", "status": "info"}]}], "omitted_segments": []}, {"name": "\u5206\u6d41\u504f\u5dee", "synthetic": true, "decision": "INVALID", "reasons": ["\u5206\u6d41\u663e\u8457\u504f\u79bb 1\u22361\uff0c\u5148\u6838\u67e5\u968f\u673a\u5206\u7ec4\u548c\u6837\u672c\u6f0f\u8bb0"], "srm_p": 3.887280618486227e-55, "n_a": 4218, "n_b": 5782, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.5291607396870555, "b": 0.6278104462123832, "delta": 0.09864970652532778, "lo": 0.07907493096721142, "hi": 0.11815719041932077, "limit": 0.01, "direction": "higher", "status": "pass"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.5839260312944523, "b": 0.6655136630923556, "delta": 0.08158763179790329, "lo": 0.062370447893938724, "hi": 0.10078392734444094, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.05476529160739687, "b": 0.03770321687997233, "delta": -0.01706207472742454, "lo": -0.025679451233104146, "hi": -0.008746068331271735, "limit": 0.01, "direction": "lower", "status": "pass"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 1.2273589378852536, "b": 1.1031753718436528, "delta": -0.12418356604160086, "lo": -0.1603459115048972, "hi": -0.08802122057830453, "limit": 0.05, "direction": "lower", "status": "pass"}], "segments": [{"name": "\u4f7f\u7528\u54a8\u8be2", "n_a": 1920, "n_b": 2584, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.6947916666666667, "b": 0.7705108359133127, "delta": 0.07571916924664601, "lo": 0.049574597257661154, "hi": 0.10197803634208986, "limit": 0.01, "direction": "higher", "status": "info"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.7302083333333333, "b": 0.7890866873065016, "delta": 0.05887835397316821, "lo": 0.03365001014003372, "hi": 0.08429403684865897, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.035416666666666666, "b": 0.018575851393188854, "delta": -0.016840815273477812, "lo": -0.027133222026172993, "hi": -0.007348491858291865, "limit": 0.01, "direction": "lower", "status": "info"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 0.8206510416666667, "b": 0.7371981424148606, "delta": -0.0834528992518061, "lo": -0.12945765442100107, "hi": -0.03744814408261112, "limit": 0.05, "direction": "lower", "status": "info"}]}, {"name": "\u652f\u4ed8\u5f02\u5e38", "n_a": 1253, "n_b": 1704, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.47007182761372707, "b": 0.6126760563380281, "delta": 0.14260422872430106, "lo": 0.10638204638091464, "hi": 0.17836072853146062, "limit": 0.01, "direction": "higher", "status": "info"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.5123703112529928, "b": 0.6467136150234741, "delta": 0.13434330377048131, "lo": 0.09841772481272174, "hi": 0.16990872400511275, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.04229848363926576, "b": 0.03403755868544601, "delta": -0.008260924953819755, "lo": -0.02299516488070709, "hi": 0.005547140883985877, "limit": 0.01, "direction": "lower", "status": "info"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 1.3726496408619315, "b": 1.1606161971830986, "delta": -0.21203344367883292, "lo": -0.27589655527929646, "hi": -0.14817033207836938, "limit": 0.05, "direction": "lower", "status": "info"}]}, {"name": "\u9000\u6362\u8d27", "n_a": 1045, "n_b": 1494, "metrics": [{"key": "durable", "label": "48 \u5c0f\u65f6\u89e3\u51b3\u7387", "a": 0.29569377990430623, "b": 0.39825970548862116, "delta": 0.10256592558431493, "lo": 0.06505528805884707, "hi": 0.13931138968121984, "limit": 0.01, "direction": "higher", "status": "info"}, {"key": "closed", "label": "\u9996\u6b21\u5173\u5355\u7387", "a": 0.40095693779904307, "b": 0.47322623828647925, "delta": 0.07226930048743618, "lo": 0.03306008154702396, "hi": 0.11101549432687627, "limit": null, "direction": "higher", "status": "info"}, {"key": "reopen", "label": "\u91cd\u5f00\u7528\u6237\u7387", "a": 0.10526315789473684, "b": 0.0749665327978581, "delta": -0.030296625096878735, "lo": -0.053834967938189315, "hi": -0.00783188995351224, "limit": 0.01, "direction": "lower", "status": "info"}, {"key": "cost", "label": "\u4eba\u5747\u670d\u52a1\u6210\u672c", "a": 1.8004019138755982, "b": 1.670649263721553, "delta": -0.12975265015404513, "lo": -0.19530884372396431, "hi": -0.06419645658412595, "limit": 0.05, "direction": "lower", "status": "info"}]}], "omitted_segments": []}];
+const byId = id => document.getElementById(id);
+const number = n => n.toLocaleString('zh-CN');
+const money = key => key === 'cost';
+const level = (key, n) => money(key) ? '¥' + n.toFixed(3) : (100 * n).toFixed(2) + '%';
+function diff(key, n, unit = true) {
+  if (!Number.isFinite(n)) return '—';
+  const value = money(key) ? n.toFixed(3) : (n * 100).toFixed(2);
+  const suffix = money(key) ? ' 元' : ' 个百分点';
+  return (Number(value) > 0 ? '+' : '') + value + (unit ? suffix : '');
+}
+const decisions = {SHIP:'建议发布', HOLD:'继续观察', BLOCK:'拦截发布', INVALID:'实验无效'};
+const statuses = {pass:'通过', uncertain:'证据不足', fail:'未通过', info:'观察'};
+const descriptions = {
+  durable:'48 小时解决率 = 首次关单且 48 小时内未重开的用户数 ÷ 全组用户数。',
+  closed:'首次关单率 = 首次关单用户数 ÷ 全组用户数。关单后仍可能重开。',
+  reopen:'重开用户率 = 48 小时内重开用户数 ÷ 全组用户数。分母包含首次未关单的用户。',
+  cost:'人均服务成本 = 服务成本合计 ÷ 全组用户数。'
+};
+let current = reports[0];
+let selected = 'durable';
+
+function add(parent, tag, text, cls) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (cls) element.className = cls;
+  parent.append(element);
+  return element;
+}
+
+function activate(group, index) {
+  Array.from(byId(group).children).forEach((btn, i) => {
+    btn.setAttribute('aria-pressed', String(i === index));
+  });
+}
+
+function extent(rows) {
+  return 1.12 * Math.max(0.0001, ...rows.flatMap(m =>
+    [m.delta, m.lo, m.hi, m.limit].filter(Number.isFinite).map(Math.abs)));
+}
+
+function plot(row, m, bound) {
+  const cell = add(row, 'td', undefined, 'plot');
+  const track = add(cell, 'div', undefined, 'track');
+  const left = value => 50 + 50 * value / bound;
+  function mark(cls, position) {
+    const part = add(track, 'i', undefined, cls);
+    part.style.left = left(position) + '%';
+    return part;
+  }
+  track.setAttribute('aria-hidden', 'true');
+  track.title = '横轴范围 ±' + diff(m.key, bound).replace('+', '');
+  mark('zero', 0);
+  if (m.status !== 'info' && Number.isFinite(m.limit)) mark('limit', m.limit);
+  if (Number.isFinite(m.lo) && Number.isFinite(m.hi)) {
+    mark('range', m.lo).style.width = (left(m.hi) - left(m.lo)) + '%';
+  }
+  if (Number.isFinite(m.delta)) mark('point', m.delta);
+}
+
+function appendRow(parent, m, bound, segment) {
+  const row = add(parent, 'tr');
+  const title = add(row, 'th', segment ? segment.name : m.label);
+  title.scope = 'row';
+  if (!segment) add(title, 'small', m.key === 'durable' ? '主指标' : m.key === 'closed' ? '过程指标' : '护栏指标');
+  for (const n of [m.a, m.b]) {
+    add(row, 'td', Number.isFinite(n) ? level(m.key, n) : '—');
+  }
+  const effect = add(row, 'td');
+  add(effect, 'b', diff(m.key, m.delta));
+  add(effect, 'small', '[' + diff(m.key, m.lo, false) + ', ' + diff(m.key, m.hi, false) + ']');
+  plot(row, m, bound);
+  if (segment) {
+    add(row, 'td', number(segment.n_a) + ' / ' + number(segment.n_b));
+  } else {
+    const status = add(row, 'td', statuses[m.status], m.status);
+    if (Number.isFinite(m.limit)) {
+      const rule = m.direction === 'higher' ? '下限 > ' : '上限 < ';
+      add(status, 'small', rule + diff(m.key, m.limit));
+    }
+  }
+}
+
+function renderGroups() {
+  const rows = current.segments.map(segment => ({
+    segment, metric:segment.metrics.find(m => m.key === selected)
+  })).filter(row => row.metric);
+  const bound = rows.reduce((largest, row) => Math.max(largest, extent([row.metric])), 0);
+  const body = byId('groups');
+  body.replaceChildren();
+  for (const {segment, metric} of rows) appendRow(body, metric, bound, segment);
+  byId('definition').textContent = descriptions[selected] + (rows.length ? '' : ' 无可分析的分群。');
+  activate('metrics', current.metrics.findIndex(m => m.key === selected));
+}
+
+function render(index) {
+  current = reports[index];
+  activate('choices', index);
+  const {name, synthetic, n_a, n_b, srm_p, decision, reasons, metrics} = current;
+  byId('name').textContent = name + (synthetic ? '  ·  模拟数据' : '');
+  byId('verdict').textContent = decisions[decision];
+  byId('verdict').className = decision;
+  const primary = metrics.find(m => m.key === 'durable');
+  byId('summary').textContent = decision === 'INVALID' ? '检查分流及数据质量' :
+    primary.label + ' ' + diff(primary.key, primary.delta);
+  byId('reasons').replaceChildren();
+  reasons.forEach(reason => add(byId('reasons'), 'li', reason));
+  byId('size').textContent = number(n_a + n_b) + ' 位用户';
+  byId('share').style.width = (100 * n_a / (n_a + n_b)) + '%';
+  byId('a').textContent = 'A · ' + number(n_a);
+  byId('b').textContent = 'B · ' + number(n_b);
+  const badSplit = srm_p < 0.001;
+  const p = srm_p < 0.0001 ? ' < 0.0001' : ' = ' + srm_p.toPrecision(4);
+  byId('ratio').textContent = (badSplit ? '分流异常' : '未检出分流异常') + '   ·   SRM p' + p;
+  byId('ratio').className = badSplit ? 'fail' : 'muted';
+  byId('warning').hidden = decision !== 'INVALID';
+  byId('warning').textContent = '本次实验无效，表内差值仅供排查，不宜用于评估版本效果。';
+  const overall = byId('overall');
+  overall.replaceChildren();
+  byId('metrics').replaceChildren();
+  for (const m of metrics) {
+    const bound = extent(metrics.filter(row => money(row.key) === money(m.key)));
+    appendRow(overall, m, bound);
+    const button = add(byId('metrics'), 'button', m.label);
+    button.addEventListener('click', () => { selected = m.key; renderGroups(); });
+  }
+  renderGroups();
+}
+
+if (reports.length > 1) {
+  reports.forEach((report, index) => {
+    const button = add(byId('choices'), 'button', report.name);
+    button.addEventListener('click', () => render(index));
+  });
+}
+render(0);
+</script>
+</body>
+</html>

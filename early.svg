@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="306"
+    viewBox="0 0 960 306" font-family="Arial, sans-serif" role="img">
+<title>Early closure experiment. Change in percentage points, B minus A.</title>
+<rect width="960" height="306" rx="20" fill="#13213b"/>
+<g fill="#fff">
+<text x="34" y="42" font-size="20" font-weight="bold">Early closure</text>
+<text x="34" y="67" font-size="14" fill="#bbcbeb">B − A in percentage points · 95% confidence intervals</text>
+<text x="924" y="43" text-anchor="end" fill="#ffb9a8" font-size="18" font-weight="bold">BLOCK</text>
+
+<path d="M240 94v152" stroke="#384864"/>
+<text x="240" y="269" text-anchor="middle" fill="#bbcbeb">0</text>
+<path d="M360 94v152" stroke="#384864"/>
+<text x="360" y="269" text-anchor="middle" fill="#bbcbeb">5</text>
+<path d="M480 94v152" stroke="#384864"/>
+<text x="480" y="269" text-anchor="middle" fill="#bbcbeb">10</text>
+<path d="M600 94v152" stroke="#384864"/>
+<text x="600" y="269" text-anchor="middle" fill="#bbcbeb">15</text>
+<path d="M720 94v152" stroke="#384864"/>
+<text x="720" y="269" text-anchor="middle" fill="#bbcbeb">20</text>
+<text x="34" y="124" font-size="17">First contact closed</text>
+<path d="M619.21 118H705.69" stroke="#adc4ff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="662.65" cy="118" r="8" fill="#adc4ff"/>
+<text x="924" y="124" text-anchor="end" fill="#adc4ff" font-size="19" font-weight="bold">+17.61 pp</text>
+<text x="34" y="176" font-size="17">Resolved at 48h</text>
+<path d="M376.09 170H468.86" stroke="#73dcc4" stroke-width="5" stroke-linecap="round"/>
+<circle cx="422.57" cy="170" r="8" fill="#73dcc4"/>
+<text x="924" y="176" text-anchor="end" fill="#73dcc4" font-size="19" font-weight="bold">+7.61 pp</text>
+<path d="M264.00 153v34" stroke="#ffd678" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="34" y="228" font-size="17">Reopened</text>
+<path d="M451.96 222H508.43" stroke="#ffb9a8" stroke-width="5" stroke-linecap="round"/>
+<circle cx="480.08" cy="222" r="8" fill="#ffb9a8"/>
+<text x="924" y="228" text-anchor="end" fill="#ffb9a8" font-size="19" font-weight="bold">+10.00 pp</text>
+<path d="M264.00 205v34" stroke="#ffd678" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="924" y="269" text-anchor="end" fill="#ffd678" font-size="14">Threshold +1 pp</text></g></svg>
