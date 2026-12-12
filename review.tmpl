@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>售后助手 · 上线评审</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#152e2c;font:15px/1.65 system-ui,-apple-system,"PingFang SC",sans-serif}main{width:min(1080px,92%);margin:auto;padding:25px 0}header,.mast,.row{display:flex;justify-content:space-between;gap:12px;align-items:center}header{border-bottom:1px solid #adbdb8;padding-bottom:14px}header b{font-size:18px}.mast{padding:28px 0}h1{font-size:clamp(26px,4vw,44px);margin:0;letter-spacing:-.03em}h2{font-size:21px;margin:0}p{margin:6px 0;color:#526762}small,.code{font:12px ui-monospace,monospace;letter-spacing:.045em}.tag{font:700 19px ui-monospace,monospace;background:#ffebdc;color:#94361a;padding:12px 16px;border-radius:5px;white-space:nowrap}.grid{display:grid;grid-template-columns:1.09fr 1fr;gap:22px}section{padding:24px;border:1px solid #d0ddd4;border-radius:12px;background:white;min-width:0}section.dark{color:#fff;background:#103c39}.dark p{color:#c3d8d1}.dark small{color:#89e4be}.row{margin:17px 0 9px;flex-wrap:wrap}.row span{font-size:13px}details{border-top:1px solid #dde3df;padding:8px 0}summary{cursor:pointer;font-size:14px;font-weight:520}.code{color:#a13f22;margin-right:6px}details p{font-size:13px;padding-left:15px;overflow-wrap:anywhere}a{color:#056d5f;text-underline-offset:4px}.row a{font-weight:650}.dark a{color:#ade1cd}select{font:inherit;color:white;background:#1e5953;border:1px solid #84aca4;width:100%;padding:10px;border-radius:5px;margin:10px 0}#quality{font:700 18px ui-monospace,monospace;color:#ffdbad}#metrics{padding:4px 0 12px;border-top:1px solid #4c726b}.track{position:relative;background:#2e5856;border-radius:3px;height:7px;margin:0 0 4px}.track:before{position:absolute;content:"";left:20%;top:-4px;height:15px;width:1px;background:#a7bbb6}.interval,.point{position:absolute;height:7px;border-radius:4px}.point{height:13px;width:13px;top:-3px;margin-left:-6px;border:2px solid #103c39;border-radius:100%}.caption,footer{font-size:13px}footer{margin:20px 0}footer a{display:inline-block;margin-right:14px}.note{border-top:1px solid #70978e;padding-top:12px}.green{color:#38b483;background:#dff5ef}@media(max-width:780px){.grid{grid-template-columns:1fr}.mast{align-items:flex-start;flex-direction:column;padding:15px 0}section{padding:17px}header small{display:none}.tag{font-size:15px}.row{gap:4px}}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<main><header><b>售后助手 / 上线评审</b><small>RELEASE REVIEW &nbsp; · &nbsp; 01</small><span>独立模拟实验</span></header>
+<div class="mast"><div><h1>关单更快，就能上线吗？</h1><p>先核对设备记录、知识库引用和退款授权，再看客服实验的结果。</p></div><div id="verdict" class="tag"></div></div>
+<div class="grid"><section><h2 id="title">上线前检查</h2><div id="checks"></div><details><summary>核对原始报告的 SHA-256</summary><div id="digests"></div></details></section>
+<section class="dark"><small>04　/　LIFTCHECK</small><h2>切换客服实验</h2><p>观察业务结论能否改变最终决定。</p><select id="scenario" aria-label="客服实验"></select><div class="row"><span id="sizes"></span><b id="quality"></b></div>
+<div id="metrics"></div><p class="caption">圆点为实验组相对对照组的变化，横线为 95% 置信区间。横轴从 −5 到 +20 个百分点，竖线为零。分流异常时仅供排查。</p>
+<p id="reason" class="note"></p><a href="./index.html">查看分群和成本明细 ↗</a></section></div>
+<footer>相关验证　<a href="https://github.com/weizechen020420-sketch/device-evidence-lab">耳机故障报告</a><a href="https://github.com/weizechen020420-sketch/ai-release-eval">助手评测</a><a href="https://github.com/weizechen020420-sketch/engineering-portfolio">工程与数据分析</a><a href="https://github.com/weizechen020420-sketch/liftcheck">复现本评审</a><p>设备、检索、退款与客服实验使用独立合成样本。只合并检查结论，不能据此推算线上故障率或商业收益。</p></footer></main>
+<script id="data" type="application/json">__REVIEW_DATA__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent);
+function put(p,tag,text='',css=''){let e=document.createElement(tag);e.textContent=text;e.className=css;p.append(e);return e}
+const labels={packetledger:['01　PacketLedger','日志能否采信'],scopebench:['02　ScopeBench','引用是否有依据'],tooltrace:['03　Tooltrace','退款是否得到授权']};
+let total=0;
+for(let [key,[name,caption]] of Object.entries(labels)){
+ let check=data.checks[key],row=put($('checks'),'div','','row');
+ put(row,'a',name+' ↗').href='https://weizechen020420-sketch.github.io/'+key+'/';put(row,'span',caption);
+ put($('digests'),'p',key+' · '+(check.sha256||'未取得报告'));
+ if(!check.reasons.length)put($('checks'),'p','通过');
+ for(let r of check.reasons){
+  let title={PAYLOAD_CONFLICT:'同一采样点收到两份不同读数',SEQUENCE_GAP:'补传后仍缺少序号 '+r.detail.split(' ').pop(),TOOL_REGRESSION:r.case==='T08'?'应退 9 元，工具请求却写成 90 元':r.case==='T12'?'未获授权就发起退款':'新增调用错误',CITATION_REGRESSION:r.case==='Q28'?'询问 PDF，却引用了 JSONL 说明':'新增误引'}[r.code]||r.code;
+  let det=put($('checks'),'details');det.open=total===0;let head=put(det,'summary');put(head,'span',r.case,'code');head.append(title);put(det,'p',r.detail);total++;
+ }
+}
+$('title').textContent='工程检查 · '+total+' 项需处理';
+data.experiments.forEach((e,i)=>put($('scenario'),'option',e.name).value=i);
+function update(){
+ let e=data.experiments[+$('scenario').value],v=$('verdict');v.textContent=e.release+' · '+({SHIP:'可以上线',BLOCK:'暂缓上线',INVALID:'证据无效',HOLD:'继续观察'}[e.release]);v.classList.toggle('green',e.release==='SHIP');
+ $('quality').textContent=e.decision;$('sizes').textContent='A 组 '+e.n_a+' 人　/　B 组 '+e.n_b+' 人';
+ let box=$('metrics');box.replaceChildren();let percent=x=>Math.max(0,Math.min(100,20+400*x));
+ for(let k of ['closed','durable','reopen','cost']){
+  let m=e.metrics.find(m=>m.key===k),row=put(box,'div','','row');put(row,'span',m.label);
+  put(row,'b',(m.delta>0?'+':'')+(k==='cost'?m.delta.toFixed(3)+' 元':(100*m.delta).toFixed(2)+' 个百分点'));
+  if(k==='cost')continue;
+  let t=put(box,'div','','track'),bar=put(t,'span','','interval'),dot=put(t,'span','','point');
+  let c=e.decision==='INVALID'?'#c8cad0':m.status==='fail'?'#ffa987':m.status==='info'?'#acd6ff':'#80e4bf';
+  bar.style.cssText='background:'+c+';left:'+percent(m.lo)+'%;width:'+(percent(m.hi)-percent(m.lo))+'%';
+  dot.style.cssText='background:'+c+';left:'+percent(m.delta)+'%';
+  t.title=(100*m.lo).toFixed(2)+' ~ '+(100*m.hi).toFixed(2)+' 个百分点';
+ }
+ $('reason').textContent=e.reasons.join('。')+'。'+(data.decision==='BLOCK'?'另有 '+total+' 项工程问题需要处理。':'工程检查结果为 '+data.decision+'。')
+}
+$('scenario').onchange=update;update();
+</script></html>

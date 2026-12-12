@@ -1,6 +1,43 @@
 # LiftCheck
 
-[在线实验报告](https://weizechen020420-sketch.github.io/liftcheck/) · [下载源码](https://github.com/weizechen020420-sketch/liftcheck/archive/refs/heads/main.zip)
+**[四项联合评审](https://weizechen020420-sketch.github.io/liftcheck/release.html)　·　[客服实验](https://weizechen020420-sketch.github.io/liftcheck/)　·　[下载源码](https://github.com/weizechen020420-sketch/liftcheck/archive/refs/heads/main.zip)**
+
+## 售后助手上线前，先检查它做错了什么
+
+打开联合评审，切到“知识库改版”。解决率提高、重开率下降，单看实验会得到 SHIP。但退款工具仍有两条新增错误，联合评审会拦截发布。点击任意一条异常即可查看记录编号。
+
+| 检查顺序 | 输入 | 样例里的问题 |
+| --- | --- | --- |
+| 01　[PacketLedger](https://github.com/weizechen020420-sketch/packetledger) | 260 条模拟设备上报 | ESS-01 重启后的第 27 号采样出现两个电压值。ESS-02 补传结束后仍缺 7、39 号采样。 |
+| 02　[ScopeBench](https://github.com/weizechen020420-sketch/scopebench) | 30 道双语检索题 | Q28 要求 PDF，引用的 D02 只说明如何导出 JSONL。 |
+| 03　[Tooltrace](https://github.com/weizechen020420-sketch/tooltrace) | 14 组新旧版助手轨迹 | 两版通过率相同。逐条看才发现新版把 9 元写成 90 元，还多了一次未经授权的退款请求。 |
+| 04　[LiftCheck](liftcheck.py) | 三场模拟客服实验 | 对比首次关单率和 48 小时后的解决率，再检查分流与成本。 |
+
+四个项目共用一套发布判断办法。各组实验使用独立的合成数据，只汇总检查结论。设备日志、检索题和退款轨迹不属于同一笔真实工单。
+
+### 联合复现
+
+在 LiftCheck 根目录运行以下命令。三个评测工具会下载到临时目录，并切换到本次检查用的固定版本。仅做客服实验可跳过这一节。
+
+```sh
+suite=$(mktemp -d)
+base=https://github.com/weizechen020420-sketch
+git clone "$base/packetledger.git" "$suite/packetledger" &&
+git -C "$suite/packetledger" checkout --detach a4da3ce1723ccc7537cf01d9cdf8920751bd1490 &&
+git clone "$base/scopebench.git" "$suite/scopebench" &&
+git -C "$suite/scopebench" checkout --detach a2caf5d6c1ea6bf91e868c5118a26d4b6d4f3082 &&
+git clone "$base/tooltrace.git" "$suite/tooltrace" &&
+git -C "$suite/tooltrace" checkout --detach 16fdeb80216c8a9d3d61e21097231cbc018b22c6 &&
+python3 -B review.py --root "$suite" --out build
+```
+
+默认样例刻意留有 6 个问题，预期返回 1。可查看 [联合报告](review.json) 或打开本地的 `build/release.html`。各项证据的 SHA-256 用于辨认本次输入，跨平台浮点输出的末位变化也会影响校验值。若四个仓库目录同级，直接运行 `python3 -B review.py` 即可。
+
+`decision.py` 复算补传后的最终缺口与冲突，检查检索越界、引用新增错误和工具调用新增失败。已有三份原始结果时，可用 `python3 -B decision.py --evidence DIR` 离线检查，文件依次命名为 `packetledger.json`、`scopebench.json`、`tooltrace.json`。该模式只读 JSON。
+
+`review.py` 的退出码表示工程检查，0 为通过，1 为拦截，2 为证据或运行异常。实际决策见每个实验的 `release` 字段，分流异常优先标为 INVALID。工程检查通过后才允许依据实验结果放行。增量测试不会拦截旧版已有的失败，涉及退款时仍需单独做全量核验。
+
+## 单独分析客服实验
 
 **新版客服助手把首次关单率提高了 17.61 个百分点，每位用户还节省了 0.152 元。该上线吗？**
 
