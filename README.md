@@ -1,4 +1,10 @@
-# LiftCheck
+# LiftCheck · Support experiments in SQL and Python
+
+[**Explore the three experiments**](https://weizechen020420-sketch.github.io/liftcheck/mix.html) · [Read the decision brief](BRIEF.md) · [Inspect the SQL](mix.sql)
+
+**Which change would you investigate first?** A new knowledge base resolves 88.75 more cases per 1,000 assigned users in this simulation. An experiment with uneven assignment looks even better at first glance. Its 4,218 versus 5,782 split raises a data quality warning.
+
+The SQL analysis uses the same proportions of how-to, payment and return questions in both arms. It also checks whether cases reopen within 48 hours and how costs change. All three examples use synthetic records. Run `python3 -B mix.py --check` to reproduce the brief and [cell totals](mix.json) with the Python standard library.
 
 **[四项联合评审](https://weizechen020420-sketch.github.io/liftcheck/release.html)　·　[客服实验](https://weizechen020420-sketch.github.io/liftcheck/)　·　[提前停止实验室](https://weizechen020420-sketch.github.io/liftcheck/peeking.html)　·　[下载源码](https://github.com/weizechen020420-sketch/liftcheck/archive/refs/heads/main.zip)**
 
@@ -14,6 +20,35 @@
 | 04　[LiftCheck](liftcheck.py) | 三场模拟客服实验 | 对比首次关单率和 48 小时后的解决率，再检查分流与成本。 |
 
 四个项目共用一套发布判断办法。各组实验使用独立的合成数据，只汇总检查结论。设备日志、检索题和退款轨迹不属于同一笔真实工单。
+
+## SQL 业务分析 · Did the queue mix change?
+
+[Read the English operations brief](BRIEF.md) · [Inspect the SQLite query](mix.sql) · [Recompute from cell totals](mix.json)
+
+The question is whether a change in the share of difficult cases could explain the apparent improvement. Run `python3 -B mix.py --check` from the repository root. For a separate experiment use `python3 -B mix.py --input knowledge.csv --out local-brief` with a fresh destination. All calculations use the Python standard library and an in-memory SQLite database.
+
+知识库改版后，B 组每千人比 A 组多解决 **88.75** 个问题。如果两组都按同一套咨询类别比例计算，组内表现相当于多解决 **94.45** 个，实际类别构成的差异抵消了 **5.70** 个。支付异常类贡献了 **38.24** 个，适合优先抽查。过早关单方案按相同方法算，每千人还会多出 **98.44** 人重开。建议先复核重开原因。第三场实验分流异常，即使表面提升更大，也要先追查入组流程。
+
+### 如何复算与接入
+
+```sh
+python3 -B mix.py
+python3 -B mix.py --check
+python3 -B -m unittest -v test_mix
+python3 -B mix.py --input knowledge.csv --out local-brief
+python3 -B mix.py --check --enforce
+```
+
+第一条把英文摘要打印到终端。第二条从三份 CSV 独立重跑 SQL，逐字节核对 `BRIEF.md` 和 `mix.json`。第四条使用下文的七列输入格式，只分析一场实验，并在新目录生成两份结果。自定义类别在英文摘要中显示为编号，原类别名保留在 JSON。报告不输出用户编号，分享前仍需检查敏感类别和小样本。
+
+最后一条附加诊断检查。样例中的分流偏差会使它返回 **1**。正常复算返回 **0**，输入错误、输出目录已存在或发布文件与重建值不一致返回 **2**。持续集成可使用 `--check` 核对样例，在独立数据上使用 `--input experiment.csv --enforce` 筛查异常。通过仅表示相应检查通过，发布仍需查看实验区间与联合评审。
+
+### 口径与限制
+
+- 每名入组用户只计一次。未关单用户也进入分母。分群必须在分组前确定。SQL 分别计算 A、B 两组的分群人数和组内总人数，再按类别左右对齐，保留只出现在一个组的类别。
+- 对每个类别，把两组各自的类别占比取平均作为共同权重。组内贡献等于共同权重乘以该类别解决率之差。构成贡献等于两组类别占比之差乘以该类别的平均解决率。两项分别求和再相加，应与原始解决率差一致。程序在舍入前校验这一等式。重开人数与成本也按共同权重计算，金额从分换算为元，结果均按每千人展示。
+- 设计假设为等概率分流。任一组不足 200 人、某类别缺少一组、总体分流检验 p < 0.001 或分群分流检验报警时，暂停输出标准化比较。分群仅对两组均有样本且合计至少 10 人的类别做近似检验，门槛为 0.001 除以全部类别数。总体与标准化差值方向相反时保留数字并标记 `direction_reversal`，供人工复查。
+- 这是描述性拆解，未对各类贡献估计置信区间。不能从表中推断某类别导致了业务变化。没有入组日期，无法计算每日或每周趋势。三份模拟表复用用户，必须分别解读。
 
 ## 独立复算三场实验
 
