@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验看几次才算数？ · LiftCheck</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#172a3e;font:1rem/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#12263c;color:#fff}main,header>div,footer{width:min(1140px,94%);margin:auto}
+header>div{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+header a{color:#dcf8f5;text-decoration:none}.brand{display:flex;gap:10px;align-items:center;font-weight:700;letter-spacing:.05em}.brand svg{width:32px}
+main{padding:32px 0 20px}h1,h2,p{margin:0}h1{font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.035em;line-height:1.25;margin:4px 0 12px}
+h2{font-size:1.17rem;line-height:1.5}.kicker{font-size:.84rem;letter-spacing:.09em;color:#08635c;font-weight:700}
+.sub{color:#455d70}.toolbar,.row,.tabs,.heading,.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.toolbar,.heading{justify-content:space-between}.toolbar{margin:24px 0 18px}
+button{font:inherit;font-weight:600;border:1px solid #bac9d3;color:inherit;background:white;border-radius:7px;cursor:pointer;padding:8px 15px}
+button:hover{border-color:#15567f}button[aria-pressed=true]{background:#15364e;border-color:#15364e;color:white}
+:focus-visible{outline:3px solid #008da6;outline-offset:3px}.tabs{gap:6px}.controls{gap:8px}.controls button{min-width:40px;padding:7px 10px}
+section,details{padding:24px;background:white;border:1px solid #dce4ea;border-radius:16px}
+.grid{display:grid;grid-template-columns:1.32fr 1fr;gap:16px}.big{font-size:2.15rem;font-weight:740;line-height:1.2;letter-spacing:-.04em}
+#lead{font-size:1.08rem;font-weight:600;margin:10px 0 21px}#lead strong{color:#a0381b;font-size:1.26rem}
+#bars{display:grid;gap:14px}.compare{display:grid;grid-template-columns:100px 1fr 78px;gap:10px;align-items:center}
+.track{background:#e9eff3;position:relative;height:17px;border-radius:4px;overflow:hidden}.track>div{height:100%;background:var(--c);border-radius:4px}
+.compare b{text-align:right;color:var(--c);font-size:1.12rem}.caption,.legend{font-size:.88rem;color:#516679}.caption{margin-top:15px}.legend{display:flex;gap:13px;flex-wrap:wrap;margin:12px 0 0}
+.legend span::before{content:"";width:14px;height:3px;display:inline-block;margin-right:6px;vertical-align:middle;background:var(--c)}
+.result{background:#132c42;border-color:transparent;color:white}.result .sub,.result .caption{color:#c9d4df}.result .big{color:#81edda;margin:18px 0 5px}
+.result .row{border-top:1px solid #39536b;margin-top:16px;padding-top:14px;justify-content:space-between}
+#graph{width:100%;height:270px;display:block;overflow:visible;margin:5px 0 0}#graph text{font:13px system-ui,sans-serif;fill:#466079}
+section+section:not(.result),.grid+section,details{margin-top:16px}
+#trajectory{border-left:3px solid #0a7e78;padding-left:12px;margin:4px 0 8px}
+.scrub{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;margin:12px 0 0}
+input[type=range]{width:100%;accent-color:#0c676e;cursor:pointer}.table{overflow-x:auto}table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap;margin-top:16px}td,th{padding:11px 10px;border-bottom:1px solid #e1e9ed}th{font-size:.9rem;font-weight:600;color:#3e5669;background:#f3f7f9}td:first-child,th:first-child{text-align:left}
+summary{cursor:pointer;font-weight:700}details p{margin-top:10px}footer{padding-bottom:40px;color:#4e667a;font-size:.9rem}a{color:#14627a}
+@media(max-width:770px){.grid{grid-template-columns:1fr}section,details{padding:17px}main{padding-top:21px}header a{font-size:.9rem}.compare{grid-template-columns:86px 1fr 70px;gap:6px;font-size:.91rem}.compare b{font-size:1rem}.controls{gap:5px}.controls button{min-width:33px;padding:6px 9px}.controls span{width:100%}.tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs button{padding:8px 5px;font-size:.91rem}.scrub{grid-template-columns:1fr;gap:2px}.big{font-size:1.8rem}.toolbar{margin:15px 0}.caption{font-size:.87rem}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><svg viewBox="0 0 32 25" aria-hidden="true"><path d="M1 20h30M2 16l8-9 7 6 12-11" stroke="#81edda" stroke-width="3" fill="none"/></svg>LiftCheck</div><a href="index.html">客服实验报告</a></div></header>
+<main>
+<div class="kicker">A/B 实验室 · 合成数据</div>
+<h1>多看几次，差异就出现了？</h1>
+<p class="sub" id="brief"></p>
+<div class="toolbar">
+<div class="tabs" role="group" aria-label="真实解决率"><button data-case="null">两组均为 50%</button><button data-case="effect">A 组 48% · B 组 52%</button></div>
+<div class="controls" id="plans" role="group" aria-label="设定查看次数"><span>查看次数</span></div>
+</div>
+<div class="grid">
+<section aria-live="polite"><h2 id="metric"></h2><p id="lead"></p><div id="bars"></div><p class="caption" id="scale"></p></section>
+<section class="result"><h2>如果继续等到终点</h2><div class="big" id="lost"></div><p id="explain"></p><div class="row"><span class="sub">未校正时每组平均用量</span><strong id="spent"></strong></div><p class="caption">每次查看都包含此前的数据。查看越多，越容易在随机波动最大时停下。</p></section>
+</div>
+<section>
+<div class="heading"><h2>回放一条实验轨迹</h2><span id="sample" class="sub"></span></div>
+<p id="selection" class="caption"></p>
+<div class="legend"><span style="--c:#1e5492">B 成功数 − A 成功数</span><span style="--c:#bc4925">未校正边界</span><span style="--c:#00786b">校正边界</span></div>
+<svg id="graph" role="img" aria-label="累计成功数之差及两组双侧边界"></svg>
+<div class="scrub"><label for="time" id="timeLabel"></label><input id="time" type="range" min="1" step="1" aria-label="查看时点"></div>
+<p id="trajectory" aria-live="polite"></p>
+<p class="caption">边界仅在计划查看的时点有效。曲线在首次触线后继续绘制，便于比较如果当时没有停止，后续会发生什么。</p>
+</section>
+<section>
+<div class="heading"><h2>模拟结果与独立概率递推</h2><button id="save">导出当前对照 CSV</button></div>
+<div class="table"><table><thead><tr><th>检查规则</th><th>触线次数</th><th>模拟比例</th><th>95% 模拟区间</th><th>概率递推</th><th>每组平均人数</th></tr></thead><tbody id="rates"></tbody></table></div>
+<p id="details" class="caption"></p>
+</section>
+<details><summary>计算方法与使用边界</summary>
+<p>每组最多 2,000 人，分 20 批，每批每组各 100 人。两组结果为独立的伯努利变量。每次查看只使用观察期已满的用户。每个场景的三种规则共用同一批模拟路径。</p>
+<p>固定终点只在最后做一次双侧 5% 检验。未校正每次都用 5%，任一次触线便停止。Bonferroni 把 5% 平分给所有预定查看时点，即使时点之间存在相关性，也可用并集上界控制本例的总误报率。</p>
+<p>在每组各 n 人时，记 D 为 B 组减 A 组的成功人数。若两组真实概率都为 50%，D + n 服从参数为 2n 和 0.5 的二项分布。我们选使双侧尾概率不超过门槛的最小整数差值。递推逐批计算剩余路径的概率，仅在预定时点移除已触线的部分。</p>
+<p>检验只针对这里指定的简单零假设。两组真实成功率均未知、随机分流不等、反复调整指标或持续监控的情形，需要重新设计检验。双侧触线说明出现差异信号，方向可能相反，不直接代表可以上线。模拟区间只反映有限次重复的抽样误差，各行没有做联合覆盖校正。</p>
+</details>
+</main>
+<footer>LiftCheck · 支持离线查看 · <a href="https://github.com/weizechen020420-sketch/liftcheck/blob/main/peeking.py">复算源码</a></footer>
+<script>
+const data=__EXPERIMENT__;
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('zh-CN'), pct=x=>(100*x).toFixed(2)+'%';
+const labels=['固定终点','未校正','校正后'], colors=['#1e5492','#ab451f','#007165'];
+let key='null', looks=20, report, scenario, csv;
+const time=el('time');
+el('brief').textContent='每组最多 2,000 人，每种场景重复 '+fmt(data.trials)+' 次。改变看数频率，观察一出现显著差异就停下的代价。';
+data.null.rows.forEach(r=>{
+ const button=document.createElement('button');button.textContent=r.looks;button.dataset.looks=r.looks;
+ el('plans').appendChild(button);
+});
+document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{key=b.dataset.case;refresh()});
+document.querySelectorAll('[data-looks]').forEach(b=>b.onclick=()=>{looks=Number(b.dataset.looks);refresh()});
+function first(r){return r.steps.findIndex((step,i)=>Math.abs(report.example[step-1])>=r.thresholds[i])}
+function refresh(){
+ scenario=data[key];report=scenario.rows.find(x=>x.looks===looks);
+ document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===key));
+ document.querySelectorAll('[data-looks]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.looks)===looks));
+ const rates=[scenario.fixed,report.raw,report.adjusted],base=rates[0].rejection_count,raw=report.raw;
+ const measure=key==='null'?'误报率':'双侧检出率';
+ el('metric').textContent=(key==='null'?'两组真实表现相同':'B 组真实解决率高 4 个百分点')+' · '+measure;
+ const delta=100*(raw.rejection_count-base)/data.trials;
+ el('lead').innerHTML=looks===1?'只看终点时，三种规则完全一致。':'查看 '+looks+' 次，未校正的'+measure+'比只看终点高 <strong>'+delta.toFixed(2)+'</strong> 个百分点。';
+ const max=Math.min(1,Math.max(.1,Math.ceil(Math.max(...rates.map(r=>r.rejection_count/data.trials))*10)/10));
+ el('bars').innerHTML=rates.map((r,i)=>'<div class="compare" style="--c:'+colors[i]+'"><span>'+labels[i]+'</span><div class="track"><div style="width:'+100*r.rejection_count/data.trials/max+'%"></div></div><b>'+pct(r.rejection_count/data.trials)+'</b></div>').join('');
+ el('scale').textContent='横条范围 0 至 '+Math.round(100*max)+'%。校正后每次检验的双侧门槛为 '+pct(.05/looks)+'。';
+ el('lost').textContent=fmt(raw.lost_at_fixed_end)+' / '+fmt(raw.rejection_count)+' 次';
+ el('explain').textContent='未校正时触线的实验中，有 '+fmt(raw.lost_at_fixed_end)+' 次到终点时已不再显著。';
+ el('spent').textContent=fmt(Math.round(raw.mean_per_arm))+' 人';
+ el('sample').textContent='种子 '+scenario.seed+' · 第 '+fmt(report.example_id)+' 次模拟';
+ const hit=first(raw), returned=hit>=0&&first(rates[0])<0;
+ el('selection').textContent=returned?'展示第一条中途触线、到终点却不显著的轨迹。该示例按结果选取，频率应看上方汇总。':'展示这一场景的第一条轨迹。';
+ time.max=looks;time.value=hit>=0?hit+1:looks;time.disabled=looks===1;
+ el('rates').innerHTML=rates.map((r,i)=>'<tr><td>'+labels[i]+'</td><td>'+fmt(r.rejection_count)+'</td><td>'+pct(r.rejection_count/data.trials)+'</td><td>'+r.mc_interval.map(pct).join(' – ')+'</td><td>'+pct(r.rejection_probability)+'</td><td>'+fmt(Math.round(r.mean_per_arm))+'</td></tr>').join('');
+ el('details').textContent='每行使用 '+fmt(data.trials)+' 次模拟。95% Wilson 区间描述模拟比例的不确定性。概率递推直接从每批成功数分布求和，独立于随机抽样。';
+ csv=['seed,p_a,p_b,trials,rule,looks,rejections,rate,mc_low,mc_high,recursion,mean_per_arm,lost_at_fixed_end',...rates.map((r,i)=>[scenario.seed,scenario.p_a,scenario.p_b,data.trials,['fixed','unadjusted','bonferroni'][i],r.steps.length,r.rejection_count,r.rejection_count/data.trials,...r.mc_interval,r.rejection_probability,r.mean_per_arm,r.lost_at_fixed_end].join(','))].join('\r\n');
+ draw()
+}
+function draw(){
+ const g=el('graph'),W=Math.max(260,g.clientWidth),H=270,L=43,R=W-19,T=18,B=236;
+ const a=report.raw,c=report.adjusted,i=Number(time.value)-1,step=a.steps[i],n=step*data.batch;
+ const m=Math.ceil(Math.max(...report.example.map(Math.abs),...c.thresholds)/20)*20;
+ const x=s=>L+(R-L)*s/data.steps,y=v=>T+(B-T)*(1-v/m)/2;
+ let s='';g.setAttribute('viewBox','0 0 '+W+' '+H);
+ for(let v of [-m,-m/2,0,m/2,m]){
+  s+='<path d="M'+L+' '+y(v)+'H'+R+'" stroke="'+(v===0?'#778b9b':'#dbe4eb')+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'
+ }
+ for(let k of (W<460?[0,10,20]:[0,5,10,15,20]))s+='<text x="'+x(k)+'" y="258" text-anchor="middle">'+fmt(k*data.batch)+'</text>';
+ for(let [j,r] of [[2,c],[1,a]])for(let sign of [-1,1]){
+  const pts=r.steps.map((k,t)=>x(k)+','+y(sign*r.thresholds[t]));
+  s+='<polyline points="'+pts.join(' ')+'" stroke="'+colors[j]+'" stroke-width="1.7" stroke-dasharray="4 4" fill="none"/>';
+  r.steps.forEach((k,t)=>s+='<circle cx="'+x(k)+'" cy="'+y(sign*r.thresholds[t])+'" r="2.4" fill="'+colors[j]+'"/>')
+ }
+ const d=report.example[step-1],touched=Math.abs(d)>=a.thresholds[i],corrected=Math.abs(d)>=c.thresholds[i];
+ s+='<polyline points="'+[x(0)+','+y(0),...report.example.map((v,k)=>x(k+1)+','+y(v))].join(' ')+'" stroke="'+colors[0]+'" stroke-width="2.6" fill="none"/>';
+ s+='<path d="M'+x(step)+' '+T+'V'+B+'" stroke="#385265" stroke-dasharray="3 3"/><circle cx="'+x(step)+'" cy="'+y(d)+'" r="5.5" stroke="white" stroke-width="2" fill="'+colors[touched?1:0]+'"/>';
+ g.innerHTML=s;el('timeLabel').textContent='第 '+(i+1)+' / '+looks+' 次 · 每组 '+fmt(n)+' 人';
+ el('trajectory').textContent='此时相差 '+d+' 人。未校正需相差至少 '+a.thresholds[i]+' 人，'+(touched?'达到':'未达到')+'。校正后需至少 '+c.thresholds[i]+' 人，'+(corrected?'达到':'未达到')+'。';
+}
+time.oninput=draw;window.addEventListener('resize',draw);
+el('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='liftcheck-'+key+'-'+looks+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+refresh();
+</script>
+</body></html>

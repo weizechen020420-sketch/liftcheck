@@ -1,6 +1,6 @@
 # LiftCheck
 
-**[四项联合评审](https://weizechen020420-sketch.github.io/liftcheck/release.html)　·　[客服实验](https://weizechen020420-sketch.github.io/liftcheck/)　·　[下载源码](https://github.com/weizechen020420-sketch/liftcheck/archive/refs/heads/main.zip)**
+**[四项联合评审](https://weizechen020420-sketch.github.io/liftcheck/release.html)　·　[客服实验](https://weizechen020420-sketch.github.io/liftcheck/)　·　[提前停止实验室](https://weizechen020420-sketch.github.io/liftcheck/peeking.html)　·　[下载源码](https://github.com/weizechen020420-sketch/liftcheck/archive/refs/heads/main.zip)**
 
 ## 售后助手上线前，先检查它做错了什么
 
@@ -131,6 +131,30 @@ python3 -B -m liftcheck analyze knowledge.csv --check --out review
 1. 每组不足 200 人时返回 `HOLD`。这是最低样本检查，无法替代按基线和目标效应计算样本量。
 2. 对照 1∶1 计划，用 Pearson 卡方检验检查样本比例失配（SRM）。若 p < 0.001，返回 `INVALID`。优先核查分组日志、缺失事件和入组条件。
 3. 任一受约束指标的区间完全落在不可接受的一侧，返回 `BLOCK`。其余情况下，若区间跨越或触及门槛，返回 `HOLD`。所有要求都满足才返回 `SHIP`。
+
+## 提前停止实验室
+
+打开[交互演示](https://weizechen020420-sketch.github.io/liftcheck/peeking.html)，选“两组均为 50%”，把查看次数从 1 调到 20。两组真实解决率相同时，20,000 次模拟中，固定终点有 **954 次误报**。每次都按 5% 判断、显著就停，误报升到 **4,499 次**。其中 3,545 次如果继续到终点，差异就不显著了。拖动时间轴可以回放一条这样的轨迹，导出按钮可保存当前三种规则的 CSV。
+
+| 每组最多 2,000 人 | 只看终点 | 看 20 次，未校正 | 看 20 次，Bonferroni 校正 |
+| --- | ---: | ---: | ---: |
+| 两组均为 50%，模拟误报次数 | 954 | 4,499 | 327 |
+| 两组均为 50%，递推误报率 | 4.81% | 22.82% | 1.71% |
+| A 为 48%、B 为 52%，递推双侧检出率 | 71.02% | 82.03% | 39.93% |
+
+校正把 5% 平分给预先确定的查看时点。本例中它减少了误报，也更容易漏掉真实差异。单纯查看不改变统计规则，这里研究的是**差异一显著就停止**。两种情况分别用种子 4187 和 4188，各重复 20,000 次。同一场景内所有规则共用相同的实验轨迹。
+
+每批每组各增加 100 名独立用户，最多 20 批。设每组已有 n 人，B 的成功数减 A 的成功数为 D。若 B 的真实成功率为 q、A 为 1−q，D+n 就是 B 的成功数加 A 的失败数，服从参数为 2n 和 q 的二项分布。程序用 q=0.5 的双侧尾概率设定整数边界，另用逐批概率递推求出首次触线的概率，与模拟对照。[数据文件](peeking.json)提供每个时点的计数和概率。95% Wilson 区间只描述单个模拟比例的抽样误差，多行同时比较时可能有个别行未覆盖递推值。
+
+这个演示专门检验两组真实概率均为 50% 的假设，不适用于任意未知基线或动态修改查看计划。双侧检出也可能是 B 更差。演示不参与原有客服实验的发布判断。
+
+```sh
+python3 -B peeking.py --check
+python3 -B -m unittest -v test_peeking
+python3 -B peeking.py --seed 42 --trials 5000 --out build
+```
+
+第一条重算默认样例并逐字节核对 JSON 和 HTML。最后一条用另一组参数生成可离线打开的 `build/peeking.html` 和 `build/peeking.json`。全部计算只用 Python 标准库。
 
 ## 统计边界
 
