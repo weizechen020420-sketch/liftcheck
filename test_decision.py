@@ -73,6 +73,41 @@ class Contract(unittest.TestCase):
         self.assertEqual(why[0]["case"], "T12")
         self.assertIn("UNAUTHORIZED_WRITE", why[0]["detail"])
 
+    def test_missing_turn_is_a_regression(self):
+        self.regress_tool()
+        row = self.data["tooltrace"]["traces"][11]
+        row.update(turns=1, first_error_turn=2, findings=[dict(turn=2, code="MISSING_TURN")])
+        reason = self.run_cli(1)["checks"]["tooltrace"]["reasons"][0]
+        self.assertEqual(reason["detail"], "Turn 2: MISSING_TURN")
+
+    def test_empty_trace_is_missing_first_turn(self):
+        self.regress_tool()
+        row = self.data["tooltrace"]["traces"][11]
+        row.update(turns=0, first_error_turn=1, findings=[dict(turn=1, code="MISSING_TURN")])
+        self.assertEqual(self.run_cli(1)["checks"]["tooltrace"]["status"], "BLOCK")
+
+    def test_unresolved_timeout_at_missing_turn(self):
+        self.regress_tool()
+        row = self.data["tooltrace"]["traces"][11]
+        row.update(turns=1, first_error_turn=2,
+                   findings=[dict(turn=2, code="MISSING_TURN"), dict(turn=2, code="PENDING_WRITE")])
+        reason = self.run_cli(1)["checks"]["tooltrace"]["reasons"][0]
+        self.assertEqual(reason["detail"], "Turn 2: MISSING_TURN, PENDING_WRITE")
+
+    def test_out_of_range_findings_remain_invalid(self):
+        self.regress_tool()
+        row = self.data["tooltrace"]["traces"][11]
+        for turn, code in [(1, "MISSING_TURN"), (3, "MISSING_TURN"), (2, "BAD_ARGS"),
+                           (2, "PENDING_WRITE"), (True, "BAD_ARGS")]:
+            with self.subTest(turn=turn, code=code):
+                row.update(turns=1, first_error_turn=turn, findings=[dict(turn=turn, code=code)])
+                self.run_cli(2)
+
+    def test_validate_later_findings_too(self):
+        self.regress_tool()
+        self.data["tooltrace"]["traces"][11]["findings"].append(dict(turn=3, code="WRONG_TOOL"))
+        self.run_cli(2)
+
     def test_incorrect_schema(self):
         self.data["tooltrace"]["version"] = 2
         self.data["scopebench"]["schema"] = True

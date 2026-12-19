@@ -86,6 +86,32 @@ def packet(data):
     return issues
 
 
+def first_error(row):
+    """Tooltrace reports a missing step at the first *unobserved* turn.
+
+    A pending write can be recorded at that same position when replay ends.
+    Ordinary findings still have to refer to a turn in the recorded trace.
+    """
+    identifier = row["id"]
+    turns, findings = row["turns"], row["findings"]
+    require(type(turns) is int and turns >= 0, f"invalid turn count: {identifier}")
+    missing = sum(item["code"] == "MISSING_TURN" for item in findings)
+    require(missing <= 1, f"duplicate missing turn: {identifier}")
+    for item in findings:
+        pos, code = item["turn"], item["code"]
+        require(type(pos) is int and isinstance(code, str) and code.strip(),
+                f"invalid finding: {identifier}")
+        if code == "MISSING_TURN" or (missing and code == "PENDING_WRITE"):
+            valid = pos == turns + 1
+        else:
+            valid = 1 <= pos <= turns
+        require(valid, f"invalid finding turn: {identifier}")
+    turn = min(item["turn"] for item in findings)
+    require(type(row["first_error_turn"]) is int and row["first_error_turn"] == turn,
+            f"first error mismatch: {identifier}")
+    return turn
+
+
 def tools(data):
     issues = []
     rows, groups = data["traces"], data["comparison"]
@@ -97,12 +123,11 @@ def tools(data):
     for row in rows:
         identifier = row["id"]
         bad = identifier in failed
-        require(row["status"] == ("fail" if bad else "pass") and bool(row["findings"]) == bad,
+        require(isinstance(row["findings"], list) and bool(row["findings"]) == bad and
+                row["status"] == ("fail" if bad else "pass"),
                 f"status disagrees with comparison: {identifier}")
         if bad:
-            turn = min(f["turn"] for f in row["findings"])
-            require(type(turn) is int and 1 <= turn <= row["turns"] and turn == row["first_error_turn"],
-                    f"first error mismatch: {identifier}")
+            turn = first_error(row)
             if identifier in groups["regressions"]:
                 codes = ", ".join(f["code"] for f in row["findings"] if f["turn"] == turn)
                 issues.append(reason("TOOL_REGRESSION", identifier, f"Turn {turn}: {codes}"))
