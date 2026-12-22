@@ -2,7 +2,7 @@
 
 [**Explore the three experiments**](https://weizechen020420-sketch.github.io/liftcheck/mix.html) · [Read the decision brief](BRIEF.md) · [Inspect the SQL](mix.sql)
 
-**Which change would you investigate first?** A new knowledge base resolves 88.75 more cases per 1,000 assigned users in this simulation. An experiment with uneven assignment looks even better at first glance. Its 4,218 versus 5,782 split raises a data quality warning.
+One support experiment assigned 4,218 users to one group and 5,782 to the other. That split raises a warning before the apparent improvement can be interpreted. In a separate simulation, a new knowledge base resolves 88.75 more cases per 1,000 assigned users.
 
 The SQL analysis uses the same proportions of how-to, payment and return questions in both arms. It also checks whether cases reopen within 48 hours and how costs change. All three examples use synthetic records. Run `python3 -B mix.py --check` to reproduce the brief and [cell totals](mix.json) with the Python standard library.
 
