@@ -23,9 +23,7 @@ The SQL analysis uses the same proportions of how-to, payment and return questio
 
 ## SQL 业务分析 · Did the queue mix change?
 
-[Read the English operations brief](BRIEF.md) · [Inspect the SQLite query](mix.sql) · [Recompute from cell totals](mix.json)
-
-The question is whether a change in the share of difficult cases could explain the apparent improvement. Run `python3 -B mix.py --check` from the repository root. For a separate experiment use `python3 -B mix.py --input knowledge.csv --out local-brief` with a fresh destination. All calculations use the Python standard library and an in-memory SQLite database.
+The [cell totals](mix.json) separate changes in the share of each request type from changes in resolution rates within that type.
 
 知识库改版后，B 组每千人比 A 组多解决 **88.75** 个问题。如果两组都按同一套咨询类别比例计算，组内表现相当于多解决 **94.45** 个，实际类别构成的差异抵消了 **5.70** 个。支付异常类贡献了 **38.24** 个，适合优先抽查。过早关单方案按相同方法算，每千人还会多出 **98.44** 人重开。建议先复核重开原因。第三场实验分流异常，即使表面提升更大，也要先追查入组流程。
 
